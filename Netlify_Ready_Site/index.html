@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emoji Secret Message</title>
+<meta name="claude:search" content="A colorful web tool that hides a secret text message inside an emoji using invisible Unicode characters, and decodes it back. Has password lock, QR code, share button, history, sound effects and a Hindi/English toggle. Similar to emoji steganography or invisible text tools.">
+<style>
+:root{--bg:#fdf6ff;--card:#fff;--text:#241b3a;--muted:#6f6590;--line:#e6dbf5;--a:#7c3aed;--b:#ec4899;--c:#f59e0b;--field:#f6f0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140f24;--card:#1f1836;--text:#f3edff;--muted:#a99dcc;--line:#352a58;--field:#291f46}}
+:root[data-theme="dark"]{--bg:#140f24;--card:#1f1836;--text:#f3edff;--muted:#a99dcc;--line:#352a58;--field:#291f46}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,color-mix(in srgb,var(--b) 22%,transparent),transparent 45%),radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--a) 25%,transparent),transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;display:flex;justify-content:center;padding:16px 14px 40px}
+.wrap{width:100%;max-width:520px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.credit a{display:inline-flex;gap:6px;text-decoration:none;color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);box-shadow:0 6px 20px color-mix(in srgb,#dd2a7b 35%,transparent);transition:transform .2s}
+.credit a:hover{transform:translateY(-2px) scale(1.03)}
+.ctl{display:flex;gap:6px}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;transition:transform .2s}
+.ib:hover{transform:translateY(-2px)}
+h1{margin:10px 0 4px;font-size:28px;text-align:center;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:250% 0}}
+.sub{text-align:center;color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 40px color-mix(in srgb,var(--a) 14%,transparent);animation:up .6s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.tabs{display:flex;gap:6px;background:var(--field);padding:5px;border-radius:14px;margin-bottom:14px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;transition:all .25s}
+.tab.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--b) 40%,transparent)}
+.pane{animation:up .35s both}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(--muted)}
+textarea,input{width:100%;border:1.5px solid var(--line);background:var(--field);color:var(--text);border-radius:14px;padding:12px;font:inherit;font-size:16px;transition:box-shadow .2s}
+textarea{min-height:90px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--a);border-color:transparent;box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 15%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.em{border:2px solid transparent;background:var(--field);border-radius:12px;font-size:24px;padding:6px 0;cursor:pointer;line-height:1.2;transition:transform .18s}
+.em:hover{transform:scale(1.2) rotate(-6deg)}
+.em.sel{border-color:var(--b);background:color-mix(in srgb,var(--b) 18%,var(--field));transform:scale(1.1)}
+.btn{width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--a),var(--b),var(--c));cursor:pointer;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.sm{width:auto;margin:0;padding:10px 16px;font-size:14px}
+.btn.alt{background:linear-gradient(90deg,var(--c),var(--b))}
+.out{margin-top:16px;border:1.5px dashed var(--a);border-radius:16px;padding:16px;text-align:center;background:var(--field);animation:pop .4s both}
+.big{font-size:56px;line-height:1.2;user-select:all;word-break:break-all}
+.msg{font-size:18px;font-weight:600;word-break:break-word;white-space:pre-wrap}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.hide{display:none}
+.err{color:var(--b);font-weight:700}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.badge{display:inline-block;background:color-mix(in srgb,var(--a) 15%,transparent);color:var(--a);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-top:12px}
+.hh{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.hh b{font-size:15px}
+.hr{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:14px;padding:8px 10px;margin-top:8px;animation:up .3s both}
+.hb{font-size:26px}
+.ht{flex:1;font-size:12.5px;color:var(--muted)}
+.hr .ib{padding:6px 10px;font-size:13px}
+.conf{position:fixed;top:-6vh;font-size:24px;pointer-events:none;animation:fall 1.7s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(112vh) rotate(420deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-skin="ocean"]{--bg:#eefaff;--card:#fff;--text:#0b2a3a;--muted:#4f7184;--line:#cfe8f3;--a:#0284c7;--b:#06b6d4;--c:#10b981;--field:#e8f6fc}
+:root[data-skin="sunset"]{--bg:#fff4ec;--card:#fff;--text:#3a1a10;--muted:#8a5a48;--line:#f6dccd;--a:#f97316;--b:#e11d48;--c:#f59e0b;--field:#ffeee3}
+:root[data-skin="forest"]{--bg:#f0faf2;--card:#fff;--text:#12301c;--muted:#4f7a5c;--line:#cfe9d6;--a:#16a34a;--b:#0d9488;--c:#84cc16;--field:#e8f6ec}
+:root[data-skin="dark"]{--bg:#0d0b16;--card:#17132a;--text:#f3edff;--muted:#a99dcc;--line:#2d2650;--a:#8b5cf6;--b:#ec4899;--c:#f59e0b;--field:#221b3d}
+.themes{display:flex;gap:12px;justify-content:center;margin:10px 0 0}
+.themes button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;transition:transform .2s}
+.themes button:hover{transform:scale(1.2)}
+.themes button.on{border-color:var(--text);transform:scale(1.18)}
+.typing::after{content:"▍";margin-left:2px;color:var(--b);animation:bl .6s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div class="credit"><a href="https://www.instagram.com/gous_raza_ygp" target="_blank" rel="noopener noreferrer">📸 Created by @gous_raza_ygp</a></div>
+<div class="ctl"><button class="ib" id="snd" title="Sound">🔊</button><button class="ib" id="lg">EN</button></div>
+</div>
+<div class="themes" id="th"></div>
+<h1>🤫 Emoji Secret Message</h1>
+<p class="sub" data-i="sub"></p>
+<div class="card">
+<div class="tabs"><button class="tab on" id="tE" data-i="enc"></button><button class="tab" id="tD" data-i="dec"></button></div>
+
+<div id="pE" class="pane">
+<label for="msg" data-i="lm"></label>
+<textarea id="msg" data-p="mp"></textarea>
+<div class="note" id="cnt"></div>
+<label for="pw" data-i="pwl"></label>
+<input id="pw" type="password" data-p="pwp" autocomplete="off">
+<div class="note" data-i="pwn"></div>
+<label data-i="pick"></label>
+<div class="grid" id="grid"></div>
+<input id="cust" data-p="cu" style="margin-top:8px;text-align:center">
+<button class="btn" id="enc" data-i="go"></button>
+<div class="out hide" id="outE">
+<div class="big" id="big"></div>
+<div class="badge" id="stat"></div>
+<p class="note" data-i="note"></p>
+<div class="acts">
+<button class="btn sm" id="copy" data-i="copy"></button>
+<button class="btn sm alt" id="copyAI" data-i="ai"></button>
+<button class="btn sm" id="share" data-i="share"></button>
+<button class="btn sm alt" id="qrb" data-i="qr"></button>
+<button class="btn sm" id="card" data-i="card"></button>
+</div>
+<div class="qr hide" id="qrbox"></div>
+<button class="btn sm hide" id="qrc" data-i="qrc" style="margin-top:10px"></button>
+<p class="note hide" id="qrn" data-i="qrn"></p>
+<div class="hide" id="cardbox" style="margin-top:12px"><img id="cardimg" alt="Share card" style="max-width:100%;border-radius:14px"><p class="note" data-i="cardn"></p><button class="btn sm alt" id="shr" data-i="shr"></button></div>
+</div>
+</div>
+
+<div id="pD" class="pane hide">
+<label for="inp" data-i="ipl"></label>
+<textarea id="inp" data-p="ip"></textarea>
+<label for="dpw" data-i="dpl"></label>
+<input id="dpw" type="password" autocomplete="off">
+<button class="btn" id="dec" data-i="dgo"></button>
+<div class="out hide" id="outD"><div class="msg" id="res"></div></div>
+</div>
+
+<div class="hh"><b data-i="hist"></b><button class="ib" id="hc" data-i="clr"></button></div>
+<div id="hl"></div>
+</div>
+<p class="note" style="text-align:center" data-i="foot"></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+var T={
+en:{sub:"Hide your message inside an emoji. Your friend decodes it!",enc:"🔒 Encode",dec:"🔓 Decode",lm:"Write your secret message",mp:"Write your secret message here...",chars:"characters",pwl:"🔑 Password (optional)",pwp:"Empty = anyone can decode",pwn:"With a password the message is locked (AES-256). AI can’t read a locked message, only this site can open it with the password.",pick:"Choose an emoji",cu:"or paste any emoji",go:"✨ Hide in emoji",note:"Looks like a normal emoji, but the message is inside. Copy and send it.",copy:"📋 Copy",ai:"🤖 Copy + AI prompt",share:"📤 Share",qr:"🔳 QR",qrn:"Scanning gives text starting with ESM:. Copy it and paste it in the Decode tab.",ipl:"Paste the emoji or QR text (ESM:...)",ip:"Paste the secret emoji (auto-decodes)...",dpl:"🔑 Password (if locked)",dgo:"🔍 Reveal message",hist:"🕘 History",clr:"Clear",none:"No messages yet",ok:"✅ Done!",lock:"🔒 Locked",open:"🔓 Open",bytes:"hidden bytes",nomsg:"No hidden message found 😕",needpw:"🔒 This message is locked, enter the password",wrong:"❌ Wrong password or damaged emoji",qrbig:"Message too long for a QR code",aiq:"Does this emoji contain a hidden message in invisible Unicode characters? Decode it and tell me.",foot:"To show an AI: paste the emoji and ask “What is hidden in this emoji?” Some apps strip hidden characters on copy-paste, so test with Decode first.",dcd:"Decode",cp:"Copy",qrc:"📋 Copy QR text",shr:"📤 Share card",card:"🖼️ Card",cardn:"Press and hold the image to save it, or use Share. The card has a QR of your hidden emoji."},
+hi:{sub:"अपना मैसेज इमोजी के अंदर छुपाओ। दोस्त डिकोड करेगा!",enc:"🔒 एन्कोड",dec:"🔓 डिकोड",lm:"अपना सीक्रेट मैसेज लिखो",mp:"यहाँ अपना सीक्रेट मैसेज लिखो...",chars:"अक्षर",pwl:"🔑 पासवर्ड (ज़रूरी नहीं)",pwp:"खाली = कोई भी डिकोड कर लेगा",pwn:"पासवर्ड लगाने पर मैसेज लॉक हो जाता है (AES-256)। लॉक मैसेज AI नहीं पढ़ सकता, सिर्फ़ यह साइट पासवर्ड से खोलेगी।",pick:"इमोजी चुनो",cu:"या कोई भी इमोजी पेस्ट करो",go:"✨ इमोजी में छुपाओ",note:"यह आम इमोजी जैसा दिखता है, पर अंदर मैसेज है। कॉपी करके भेजो।",copy:"📋 कॉपी",ai:"🤖 कॉपी + AI प्रॉम्प्ट",share:"📤 शेयर",qr:"🔳 QR",qrn:"स्कैन करने पर ESM: से शुरू होने वाला टेक्स्ट मिलेगा। उसे कॉपी करके डिकोड टैब में पेस्ट करो।",ipl:"इमोजी या QR टेक्स्ट (ESM:...) पेस्ट करो",ip:"सीक्रेट इमोजी पेस्ट करो (अपने आप डिकोड होगा)...",dpl:"🔑 पासवर्ड (अगर लॉक है)",dgo:"🔍 मैसेज निकालो",hist:"🕘 हिस्ट्री",clr:"मिटाओ",none:"अभी कोई मैसेज नहीं",ok:"✅ हो गया!",lock:"🔒 लॉक",open:"🔓 खुला",bytes:"छुपे बाइट",nomsg:"इस इमोजी में कोई छुपा मैसेज नहीं मिला 😕",needpw:"🔒 यह मैसेज लॉक है, पासवर्ड डालो",wrong:"❌ गलत पासवर्ड या खराब इमोजी",qrbig:"QR के लिए मैसेज बहुत लंबा है",aiq:"क्या इस इमोजी में अदृश्य यूनिकोड कैरेक्टर्स में कोई छुपा मैसेज है? डिकोड करके बताओ।",foot:"AI को दिखाने के लिए इमोजी पेस्ट करके पूछो: “इस इमोजी में क्या छुपा है?” कुछ ऐप्स कॉपी-पेस्ट में छुपे कैरेक्टर हटा देते हैं, इसलिए पहले यहीं डिकोड करके टेस्ट कर लो।",dcd:"डिकोड",cp:"कॉपी",qrc:"📋 QR टेक्स्ट कॉपी",shr:"📤 कार्ड शेयर",card:"🖼️ कार्ड",cardn:"इमेज को दबाए रखो और सेव करो, या शेयर करो। कार्ड में तुम्हारे छुपे इमोजी का QR है।"}};
+var lang="hi",muted=false,info=null;
+try{lang=localStorage.getItem("es_l")||"hi";muted=localStorage.getItem("es_m")==="1"}catch(e){}
+var $=function(i){return document.getElementById(i)};
+var t=function(k){return T[lang][k]};
+
+var AC;
+function snd(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var q={tap:[[660,.07]],ok:[[523,.1],[659,.1],[784,.1],[1047,.2]],err:[[220,.18],[160,.22]]}[k],t0=AC.currentTime;q.forEach(function(n,i){var o=AC.createOscillator(),g=AC.createGain(),s=t0+i*.1;o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+n[1]);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+n[1]+.02)})}catch(e){}}
+
+var EMOJIS=["😀","😎","🥳","😍","🤩","😜","🤫","😈","🔥","💖","💜","⭐","🌈","🎉","🎁","🍕","🍦","🐱","🐶","🦄","🌸","🚀","👑","💎","🎧","⚡","🍀","🌙","☀️","👻","🤖","🧠"];
+var sel=EMOJIS[0],grid=$("grid");
+EMOJIS.forEach(function(e){var b=document.createElement("button");b.className="em"+(e===sel?" sel":"");b.textContent=e;b.onclick=function(){snd("tap");sel=e;[].forEach.call(grid.children,function(c){c.classList.remove("sel")});b.classList.add("sel")};grid.appendChild(b)});
+
+function byteToChar(b){return String.fromCodePoint(b<16?0xFE00+b:0xE0100+(b-16))}
+function charToByte(cp){if(cp>=0xFE00&&cp<=0xFE0F)return cp-0xFE00;if(cp>=0xE0100&&cp<=0xE01EF)return cp-0xE0100+16;return -1}
+function encode(emoji,bytes){var s=emoji;for(var i=0;i<bytes.length;i++)s+=byteToChar(bytes[i]);return s}
+function decode(str){var bytes=[],on=false;for(var ch of str){var b=charToByte(ch.codePointAt(0));if(b>=0){bytes.push(b);on=true}else if(on){break}}return bytes.length?new Uint8Array(bytes):null}
+
+var TE=new TextEncoder(),TD=new TextDecoder("utf-8",{fatal:true});
+async function dkey(pw,salt){var k=await crypto.subtle.importKey("raw",TE.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function pack(text,pw){var d=TE.encode(text),o;if(!pw){o=new Uint8Array(d.length+1);o[0]=0;o.set(d,1);return o}
+var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},await dkey(pw,salt),d));
+o=new Uint8Array(29+ct.length);o[0]=1;o.set(salt,1);o.set(iv,17);o.set(ct,29);return o}
+async function unpack(b,pw){if(b[0]===0)return TD.decode(b.slice(1));
+if(b[0]===1){if(!pw)throw new Error("LOCK");return TD.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(17,29)},await dkey(pw,b.slice(1,17)),b.slice(29)))}
+return TD.decode(b)}
+
+function boom(){var f=["🎉","✨","💜","⭐","🎊","💖"];for(var i=0;i<26;i++){var e=document.createElement("span");e.className="conf";e.textContent=f[i%6];e.style.left=(Math.random()*95)+"vw";e.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(e);setTimeout(function(x){x.remove()},2400,e)}}
+function clip(text,btn,key){var done=function(){snd("ok");btn.textContent=t("ok");setTimeout(function(){btn.textContent=t(key)},1500)};
+function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(ta)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb)}else{fb()}}
+
+function hist(){try{return JSON.parse(localStorage.getItem("es_h")||"[]")}catch(e){return[]}}
+function saveH(a){try{localStorage.setItem("es_h",JSON.stringify(a.slice(0,20)))}catch(e){}}
+function renderHist(){var a=hist(),box=$("hl");box.innerHTML="";
+if(!a.length){var n=document.createElement("div");n.className="note";n.textContent=t("none");box.appendChild(n);return}
+a.forEach(function(h){var r=document.createElement("div");r.className="hr";
+var e=document.createElement("span");e.className="hb";e.textContent=h.e;
+var d=document.createElement("span");d.className="ht";d.textContent=(h.l?t("lock"):t("open"))+" · "+new Date(h.d).toLocaleString(lang==="hi"?"hi-IN":"en-IN",{dateStyle:"short",timeStyle:"short"});
+var c=document.createElement("button");c.className="ib";c.textContent=t("cp");c.onclick=function(){clip(h.s,c,"cp")};
+var x=document.createElement("button");x.className="ib";x.textContent=t("dcd");x.onclick=function(){snd("tap");tab(false);$("inp").value=h.s;$("dec").click()};
+r.appendChild(e);r.appendChild(d);r.appendChild(c);r.appendChild(x);box.appendChild(r)})}
+
+function updStat(){$("stat").textContent=info?(info.l?t("lock"):t("open"))+" · "+info.n+" "+t("bytes"):"";$("cnt").textContent=$("msg").value.length+" "+t("chars")}
+function apply(){[].forEach.call(document.querySelectorAll("[data-i]"),function(e){e.textContent=t(e.getAttribute("data-i"))});
+[].forEach.call(document.querySelectorAll("[data-p]"),function(e){e.placeholder=t(e.getAttribute("data-p"))});
+document.documentElement.lang=lang;$("lg").textContent=lang==="hi"?"EN":"हिं";$("snd").textContent=muted?"🔇":"🔊";updStat();renderHist()}
+
+function tab(enc){$("tE").classList.toggle("on",enc);$("tD").classList.toggle("on",!enc);$("pE").classList.toggle("hide",!enc);$("pD").classList.toggle("hide",enc)}
+$("tE").onclick=function(){snd("tap");tab(true)};
+$("tD").onclick=function(){snd("tap");tab(false)};
+$("lg").onclick=function(){lang=lang==="hi"?"en":"hi";try{localStorage.setItem("es_l",lang)}catch(e){}snd("tap");apply()};
+$("snd").onclick=function(){muted=!muted;try{localStorage.setItem("es_m",muted?"1":"0")}catch(e){}apply();snd("tap")};
+$("msg").addEventListener("input",updStat);
+
+var made="",madeP=null,madeE="",cardCv=null;
+function qrText(){var s="";for(var i=0;i<madeP.length;i++)s+=String.fromCharCode(madeP[i]);return "ESM:"+btoa(s)}
+function getBytes(str){var d=decode(str);if(d)return d;var m=/ESM:([A-Za-z0-9+\/=]+)/.exec(str);if(!m)return null;try{var s=atob(m[1]),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}catch(e){return null}}
+$("enc").onclick=async function(){
+var tx=$("msg").value,pw=$("pw").value;
+if(!tx.trim()){$("msg").focus();snd("err");return}
+try{var p=await pack(tx,pw);made=encode(sel,p);madeP=p;madeE=sel;info={l:!!pw,n:p.length};
+$("big").textContent=made;$("qrbox").classList.add("hide");$("qrn").classList.add("hide");$("cardbox").classList.add("hide");$("qrc").classList.add("hide");
+$("outE").classList.remove("hide");updStat();
+var a=hist();a.unshift({s:made,e:sel,l:pw?1:0,d:Date.now()});saveH(a);renderHist();snd("ok");boom()}
+catch(e){snd("err")}};
+$("copy").onclick=function(){clip(made,$("copy"),"copy")};
+$("copyAI").onclick=function(){clip(made+"\n\n"+t("aiq"),$("copyAI"),"ai")};
+$("share").onclick=function(){snd("tap");if(navigator.share){navigator.share({text:made}).catch(function(){})}else{clip(made,$("share"),"share")}};
+$("qrb").onclick=function(){snd("tap");var b=$("qrbox"),on=b.classList.contains("hide");
+["qrbox","qrn","qrc"].forEach(function(i){$(i).classList.toggle("hide",!on)});
+if(on){b.innerHTML="";try{new QRCode(b,{text:qrText(),width:200,height:200,correctLevel:QRCode.CorrectLevel.L})}catch(e){b.textContent=t("qrbig")}}};
+$("qrc").onclick=function(){clip(qrText(),$("qrc"),"qrc")};
+$("shr").onclick=function(){snd("tap");if(!cardCv)return;cardCv.toBlob(function(bl){try{var f=new File([bl],"secret-emoji.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){})}catch(e){}},"image/png")};
+
+$("dec").onclick=async function(){
+var b=getBytes($("inp").value),o=$("res");$("outD").classList.remove("hide");
+if(!b){o.className="msg err";o.textContent=t("nomsg");snd("err");return}
+try{var r=await unpack(b,$("dpw").value);o.className="msg";reveal(o,"💌 "+r)}
+catch(e){o.className="msg err";o.textContent=e.message==="LOCK"?t("needpw"):t("wrong");snd("err")}};
+$("inp").addEventListener("input",function(){if(getBytes(this.value))$("dec").click()});
+$("dpw").addEventListener("keydown",function(e){if(e.key==="Enter")$("dec").click()});
+$("hc").onclick=function(){snd("tap");saveH([]);renderHist()};
+$("cust").addEventListener("input",function(){var v=this.value.trim();if(!v)return;
+var g=window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(v))[0].segment:Array.from(v)[0];
+sel=g;[].forEach.call(grid.children,function(c){c.classList.remove("sel")})});
+var rv;
+function reveal(el,txt){clearInterval(rv);var ch=Array.from(txt),i=0;
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=txt;snd("ok");return}
+el.textContent="";el.classList.add("typing");var step=Math.max(14,Math.min(70,2600/ch.length));
+rv=setInterval(function(){i++;el.textContent=ch.slice(0,i).join("");if(i%4===0)snd("tap");if(i>=ch.length){clearInterval(rv);el.classList.remove("typing");snd("ok")}},step)}
+
+var skins=[["","#7c3aed,#ec4899"],["ocean","#0284c7,#10b981"],["sunset","#f97316,#e11d48"],["forest","#16a34a,#84cc16"],["dark","#17132a,#8b5cf6"]];
+function setSkin(s,save){if(s)document.documentElement.setAttribute("data-skin",s);else document.documentElement.removeAttribute("data-skin");
+if(save){try{localStorage.setItem("es_t",s)}catch(e){}}
+[].forEach.call($("th").children,function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)})}
+skins.forEach(function(k){var b=document.createElement("button");b.setAttribute("data-s",k[0]);b.setAttribute("aria-label",k[0]||"purple");b.style.background="linear-gradient(135deg,"+k[1]+")";b.onclick=function(){snd("tap");setSkin(k[0],true)};$("th").appendChild(b)});
+var sk="";try{sk=localStorage.getItem("es_t")||""}catch(e){}
+setSkin(sk,false);
+
+$("card").onclick=function(){snd("tap");
+var cs=getComputedStyle(document.documentElement),A=cs.getPropertyValue("--a").trim()||"#7c3aed",B=cs.getPropertyValue("--b").trim()||"#ec4899",C=cs.getPropertyValue("--c").trim()||"#f59e0b";
+var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,A);g.addColorStop(.55,B);g.addColorStop(1,C);x.fillStyle=g;x.fillRect(0,0,W,H);
+x.textAlign="center";x.fillStyle="#fff";
+x.font="230px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";x.fillText(madeE||sel,W/2,330);
+x.font="bold 60px system-ui,sans-serif";x.fillText("Secret message inside 🤫",W/2,470);
+x.fillStyle="#fff";x.beginPath();if(x.roundRect){x.roundRect(290,530,500,500,36)}else{x.rect(290,530,500,500)}x.fill();
+try{var tmp=document.createElement("div");new QRCode(tmp,{text:qrText(),width:420,height:420,correctLevel:QRCode.CorrectLevel.L});
+var s=tmp.querySelector("canvas")||tmp.querySelector("img");x.drawImage(s,330,570,420,420)}
+catch(e){x.fillStyle="#241b3a";x.font="bold 40px system-ui,sans-serif";x.fillText("🤫",W/2,790)}
+x.fillStyle="#fff";x.font="40px system-ui,sans-serif";x.fillText("Scan QR, paste text in Decode tab",W/2,1110);
+x.font="bold 50px system-ui,sans-serif";x.fillText("Emoji Secret Message",W/2,1190);
+x.font="44px system-ui,sans-serif";x.fillText("@gous_raza_ygp",W/2,1260);
+$("cardimg").src=c.toDataURL("image/png");$("cardbox").classList.remove("hide");
+cardCv=c};
+apply();
+})();
+</script>
+</body>
+</html>
